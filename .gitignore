@@ -1,5 +1,6 @@
 # Tokens written by the measure command; regenerated on every run
 /results/jwt/
+/results/boundary/
 
 # Test and build output
 *.test

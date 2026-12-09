@@ -1,0 +1,24 @@
+node v22.23.3, HTTP/1.1 default maxHeaderSize = 16384 bytes
+
+## Control: a signed token and a string of the same length
+ML-DSA-44  3 x 3748B: token 200, filler 200 | 4 x 3748B: token 200, filler 200 | 5 x 3748B: token 431, filler 431
+ML-DSA-65  3 x 4933B: token 200, filler 200 | 4 x 4933B: token 431, filler 431 | 5 x 4933B: token 431, filler 431
+ML-DSA-87  3 x 6691B: token 431, filler 431 | 4 x 6691B: token 431, filler 431 | 5 x 6691B: token 431, filler 431
+
+## Access, ID and refresh tokens together, alone and with ordinary browser headers (560 B)
+ES256      tokens 1848B -> 200 | with browser headers 2408B -> 200
+RS256      tokens 2616B -> 200 | with browser headers 3176B -> 200
+ML-DSA-44  tokens 11286B -> 200 | with browser headers 11846B -> 200
+ML-DSA-65  tokens 14841B -> 200 | with browser headers 15401B -> 200
+ML-DSA-87  tokens 20115B -> 431 | with browser headers 20675B -> 431
+
+## Overlap: each of the three tokens carried twice, classical and post-quantum
+ES256 + ML-DSA-44    ML-DSA-44 only 11286B -> 200 | both 13138B -> 200 | both with browser headers 13698B -> 200
+RS256 + ML-DSA-44    ML-DSA-44 only 11286B -> 200 | both 13906B -> 200 | both with browser headers 14466B -> 200
+ES256 + ML-DSA-65    ML-DSA-65 only 14841B -> 200 | both 16693B -> 431 | both with browser headers 17253B -> 431
+RS256 + ML-DSA-65    ML-DSA-65 only 14841B -> 200 | both 17461B -> 431 | both with browser headers 18021B -> 431
+
+## HTTP/2 (cleartext), default maxHeaderListSize = 65535 bytes
+ML-DSA-44  3 tok 11286B -> 200 | 4 tok 15039B -> 200 | 5 tok 18792B -> 200 | 8 tok 30051B -> 200 | 12 tok 45064B -> 200 | 16 tok 60080B -> 200
+ML-DSA-65  3 tok 14841B -> 200 | 4 tok 19779B -> 200 | 5 tok 24717B -> 200 | 8 tok 39531B -> 200 | 12 tok 59284B -> 200 | 16 tok 79040B -> ERR_HTTP2_STREAM_ERROR
+ML-DSA-87  3 tok 20115B -> 200 | 4 tok 26811B -> 200 | 5 tok 33507B -> 200 | 8 tok 53595B -> 200 | 12 tok 80380B -> ERR_HTTP2_STREAM_ERROR | 16 tok 107168B -> ERR_HTTP2_STREAM_ERROR

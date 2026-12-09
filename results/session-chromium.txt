@@ -1,0 +1,22 @@
+Google Chrome for Testing 156.0.8078.4
+an application that keeps its token in a cookie named session: /login sets it and redirects to /app,
+and /app redirects back to /login when the cookie did not arrive
+ES256: page shows "signed in with ES256"
+RS256: page shows "signed in with RS256"
+ML-DSA-44: page shows "signed in with ML-DSA-44"
+ML-DSA-65: page shows "ERR_TOO_MANY_REDIRECTS"
+ML-DSA-87: page shows "ERR_TOO_MANY_REDIRECTS"
+ES256-fit: page shows "signed in with ES256-fit"
+ES256-over: page shows "ERR_TOO_MANY_REDIRECTS"
+ML-DSA-44-fit: page shows "signed in with ML-DSA-44-fit"
+ML-DSA-44-over: page shows "ERR_TOO_MANY_REDIRECTS"
+server counters:
+  ES256: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 609, 'signed_in': True}
+  ES256-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4096, 'signed_in': True}
+  ES256-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
+  ML-DSA-44: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 3755, 'signed_in': True}
+  ML-DSA-44-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4095, 'signed_in': True}
+  ML-DSA-44-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
+  ML-DSA-65: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4940, 'signed_in': False}
+  ML-DSA-87: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 6698, 'signed_in': False}
+  RS256: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 865, 'signed_in': True}

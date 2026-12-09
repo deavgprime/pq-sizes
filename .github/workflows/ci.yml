@@ -42,3 +42,5 @@ jobs:
           python3 limits/claims_room.py results/jwt
       - name: Node header test
         run: node limits/node_headers.mjs results/jwt
+      - name: Node header budget
+        run: node limits/node_budget.mjs results/jwt
