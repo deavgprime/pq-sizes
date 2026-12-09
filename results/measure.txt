@@ -24,6 +24,15 @@ ML-DSA-44        3748           3756             3770         1824
 ML-DSA-65        4933           4941             4955         2677
 ML-DSA-87        6691           6699             6713         3530
 
+## Largest claims that fit a 4096-byte cookie named "session" (name plus value)
+alg         claims that fit   cookie bytes    one step over   cookie bytes
+RS256                  2759           4096             2760           4097
+ES256                  2951           4096             2952           4097
+EdDSA                  2951           4096             2952           4097
+ML-DSA-44               591           4095              592           4097
+ML-DSA-65              none              -               {}           4495  (token with empty claims)
+ML-DSA-87              none              -               {}           6253  (token with empty claims)
+
 ## Speed on this machine (amd64, 8 CPUs, go1.27.4): one core, 32-byte message
 median of 7 rounds of 200 operations after a warmup round; fastest and slowest round in brackets
 alg                                  sign                         verify

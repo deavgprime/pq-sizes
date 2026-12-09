@@ -89,3 +89,27 @@ func TestHandshakeNegotiatesRequestedGroup(t *testing.T) {
 		}
 	}
 }
+
+func TestBoundary(t *testing.T) {
+	for _, s := range signers() {
+		fit, over, fc, oc, ok := boundary(s)
+		if s.alg == "ML-DSA-65" || s.alg == "ML-DSA-87" {
+			if ok {
+				t.Errorf("%s: a token fits the cookie limit, want none", s.alg)
+			}
+			continue
+		}
+		if !ok {
+			t.Fatalf("%s: no token fits the cookie limit", s.alg)
+		}
+		if n := len("session") + len(fit); n > cookieLimit {
+			t.Errorf("%s: fitting cookie is %d bytes", s.alg, n)
+		}
+		if n := len("session") + len(over); n <= cookieLimit {
+			t.Errorf("%s: oversized cookie is %d bytes", s.alg, n)
+		}
+		if oc != fc+1 {
+			t.Errorf("%s: claims sizes %d and %d are not one byte apart", s.alg, fc, oc)
+		}
+	}
+}

@@ -11,11 +11,83 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 )
 
+// session is an application that keeps its token in a cookie and sends the
+// browser back to the login when the cookie did not arrive.
+type session struct {
+	mu     sync.Mutex
+	tokens map[string]string
+	stats  map[string]*visit
+}
+
+type visit struct {
+	Logins      int  `json:"logins"`
+	WithCookie  int  `json:"app_requests_with_cookie"`
+	NoCookie    int  `json:"app_requests_without_cookie"`
+	CookieBytes int  `json:"cookie_bytes_set"`
+	SignedIn    bool `json:"signed_in"`
+}
+
+func (s *session) visit(name string) *visit {
+	if s.stats[name] == nil {
+		s.stats[name] = &visit{}
+	}
+	return s.stats[name]
+}
+
+func (s *session) register(mux *http.ServeMux) {
+	mux.HandleFunc("/login/{name}", func(w http.ResponseWriter, r *http.Request) {
+		name := r.PathValue("name")
+		tok, ok := s.tokens[name]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		s.mu.Lock()
+		v := s.visit(name)
+		v.Logins++
+		v.CookieBytes = len("session") + len(tok)
+		s.mu.Unlock()
+		http.SetCookie(w, &http.Cookie{Name: "session", Value: tok, Path: "/app/" + name, HttpOnly: true})
+		http.Redirect(w, r, "/app/"+name, http.StatusFound)
+	})
+	mux.HandleFunc("/app/{name}", func(w http.ResponseWriter, r *http.Request) {
+		name := r.PathValue("name")
+		if _, known := s.tokens[name]; !known {
+			http.NotFound(w, r)
+			return
+		}
+		c, err := r.Cookie("session")
+		s.mu.Lock()
+		v := s.visit(name)
+		ok := err == nil && c.Value == s.tokens[name]
+		if ok {
+			v.WithCookie++
+			v.SignedIn = true
+		} else {
+			v.NoCookie++
+		}
+		s.mu.Unlock()
+		if !ok {
+			http.Redirect(w, r, "/login/"+name, http.StatusFound)
+			return
+		}
+		fmt.Fprintf(w, "<!doctype html><p id=o>signed in with %s</p>", name)
+	})
+	mux.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if err := json.NewEncoder(w).Encode(s.stats); err != nil {
+			log.Print(err)
+		}
+	})
+}
+
 func main() {
-	if len(os.Args) != 2 {
-		log.Fatal("usage: cookieserver <directory of .jwt files>")
+	if len(os.Args) < 2 {
+		log.Fatal("usage: cookieserver <directory of .jwt files> [directory of session tokens]")
 	}
 	files, err := filepath.Glob(os.Args[1] + "/*.jwt")
 	if err != nil || len(files) == 0 {
@@ -23,7 +95,19 @@ func main() {
 	}
 	sort.Strings(files)
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	sess := &session{tokens: map[string]string{}, stats: map[string]*visit{}}
+	for _, dir := range os.Args[1:] {
+		fs, _ := filepath.Glob(dir + "/*.jwt")
+		for _, f := range fs {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				log.Fatal(err)
+			}
+			sess.tokens[strings.TrimSuffix(filepath.Base(f), ".jwt")] = string(b)
+		}
+	}
+	sess.register(mux)
+	mux.HandleFunc("/{$}", func(w http.ResponseWriter, r *http.Request) {
 		for _, f := range files {
 			b, err := os.ReadFile(f)
 			if err != nil {

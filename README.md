@@ -37,6 +37,34 @@ Node's default HTTP server accepts 16,384 bytes of headers. One token was sent a
 | ML-DSA-65 | 3 tokens (14,841 B) | 4th |
 | ML-DSA-87 | 2 tokens (13,419 B) | 3rd |
 
+### Where the cookie limit falls
+
+`cmd/measure` grows a `groups` claim until the token no longer fits a 4,096-byte cookie named `session`, then a real login is run in the browser with the largest token that fits and the next one up. See [`results/session-chromium.txt`](results/session-chromium.txt).
+
+| Algorithm | Largest claims JSON that fits | Login with that token | Login with one more byte of claims |
+| --- | ---: | --- | --- |
+| ES256, EdDSA | 2,951 B | Signed in | Redirect loop |
+| RS256 | 2,759 B | Signed in | Redirect loop |
+| ML-DSA-44 | 591 B | Signed in | Redirect loop |
+| ML-DSA-65 | none (4,495 B cookie with empty claims) | Redirect loop with empty claims | |
+| ML-DSA-87 | none (6,253 B cookie with empty claims) | Redirect loop with empty claims | |
+
+The test application sets the token as its session cookie and redirects to a page that sends the browser back to the login when no cookie arrives. Chrome followed ten rounds and showed `ERR_TOO_MANY_REDIRECTS`. ES256, EdDSA and RS256 tokens padded to one byte over the limit fail the same way, so the cause is size and not the algorithm. One more byte of claims makes the ML-DSA-44 cookie two bytes longer (4,095 to 4,097) because of base64 steps.
+
+### Header budget
+
+Three tokens on one request (access token as `Authorization: Bearer`, ID and refresh tokens as cookies) against a default Node 22 server. See [`results/node-budget.txt`](results/node-budget.txt).
+
+| Tokens | Three tokens | Three tokens, classical and post-quantum copies of each |
+| --- | --- | --- |
+| ML-DSA-44 (with ES256) | 11,286 B, accepted | 13,138 B, accepted |
+| ML-DSA-65 (with ES256) | 14,841 B, accepted | 16,693 B, `431` |
+| ML-DSA-87 | 20,115 B, `431` | |
+
+- A filler string of the same length as each token is accepted and rejected at exactly the same counts as the signed token.
+- The headers Chrome adds to a page load (560 B here) did not change any outcome above.
+- Node's HTTP/2 server, whose default header list limit is 65,535 bytes, accepted at most 17 ML-DSA-44 tokens, 13 ML-DSA-65 tokens or 9 ML-DSA-87 tokens on one request.
+
 ### Database columns
 
 PostgreSQL 16.15, `VARCHAR(512)`:
@@ -101,6 +129,9 @@ That script rewrites every file in `results/`.
 | Headers | [`limits/node_headers.mjs`](limits/node_headers.mjs) | Sends requests with one to five tokens to a default `http.createServer` |
 | Database | [`limits/postgres.sql`](limits/postgres.sql) | Three inserts into a `VARCHAR(512)` column |
 | Room for claims | [`limits/claims_room.py`](limits/claims_room.py) | Arithmetic on the generated tokens |
+| Cookie boundary | [`cmd/measure`](cmd/measure/main.go) | Binary search over a padded `groups` claim for the largest token that fits, plus the next size up |
+| Login round trip | [`cmd/cookieserver`](cmd/cookieserver/main.go) | `/login/<token>` sets a `session` cookie and redirects to `/app/<token>`, which redirects back when the cookie is missing; counters at `/stats` |
+| Header budget | [`limits/node_budget.mjs`](limits/node_budget.mjs) | Token combinations, same-length filler, browser headers and HTTP/2 against Node's default servers |
 
 ## Limits
 

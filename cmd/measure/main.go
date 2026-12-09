@@ -26,6 +26,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -156,7 +157,9 @@ var claims = map[string]any{
 	"sid":   "c0a8e2f4-5d1b-4e7a-9b3c-2f6d8a1e0b47",
 }
 
-func makeJWT(s signer) string {
+func makeJWT(s signer) string { return makeJWTWith(s, claims) }
+
+func makeJWTWith(s signer, claims map[string]any) string {
 	h := must(json.Marshal(map[string]string{"alg": s.alg, "typ": "JWT", "kid": "2026-12-key-1"}))
 	c := must(json.Marshal(claims))
 	in := b64.EncodeToString(h) + "." + b64.EncodeToString(c)
@@ -181,6 +184,76 @@ func jwtSizes(ss []signer) {
 		if dir != "" {
 			must(0, os.WriteFile(filepath.Join(dir, s.alg+".jwt"), []byte(t), 0o600))
 		}
+	}
+	fmt.Println()
+}
+
+const cookieLimit = 4096 // bytes of name plus value that Chromium keeps
+
+// padded returns the test claims with a "groups" claim that makes the claims JSON n bytes longer (12 at least).
+func padded(n int) map[string]any {
+	c := map[string]any{}
+	for k, v := range claims {
+		c[k] = v
+	}
+	if n > 0 {
+		over := len(`,"groups":""`)
+		if n < over {
+			n = over
+		}
+		c["groups"] = strings.Repeat("g", n-over)
+	}
+	return c
+}
+
+// boundary finds, for a cookie named "session", the largest claims JSON whose token still fits
+// the cookie limit and the next size up, and returns both tokens.
+func boundary(s signer) (fit, over string, fitClaims, overClaims int, ok bool) {
+	size := func(n int) (string, int, int) {
+		c := padded(n)
+		t := makeJWTWith(s, c)
+		return t, len(must(json.Marshal(c))), len("session") + len(t)
+	}
+	if len("session")+len(makeJWTWith(s, map[string]any{})) > cookieLimit {
+		return "", "", 0, 0, false
+	}
+	if _, _, cookie := size(0); cookie > cookieLimit {
+		panic("the test claims alone exceed the cookie limit: " + s.alg)
+	}
+	lo, hi := 12, cookieLimit
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if _, _, cookie := size(mid); cookie <= cookieLimit {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	fit, fitClaims, _ = size(lo)
+	over, overClaims, _ = size(lo + 1)
+	return fit, over, fitClaims, overClaims, true
+}
+
+func boundaries(ss []signer) {
+	fmt.Printf("## Largest claims that fit a %d-byte cookie named \"session\" (name plus value)\n", cookieLimit)
+	fmt.Printf("%-10s %16s %14s %16s %14s\n", "alg", "claims that fit", "cookie bytes", "one step over", "cookie bytes")
+	dir := *boundaryDir
+	write := func(name, tok string) {
+		if dir != "" {
+			must(0, os.WriteFile(filepath.Join(dir, name+".jwt"), []byte(tok), 0o600))
+		}
+	}
+	for _, s := range ss {
+		fit, over, fc, oc, ok := boundary(s)
+		if !ok {
+			empty := makeJWTWith(s, map[string]any{})
+			fmt.Printf("%-10s %16s %14s %16s %14d  (token with empty claims)\n", s.alg, "none", "-", "{}", len("session")+len(empty))
+			write(s.alg+"-empty", empty)
+			continue
+		}
+		fmt.Printf("%-10s %16d %14d %16d %14d\n", s.alg, fc, len("session")+len(fit), oc, len("session")+len(over))
+		write(s.alg+"-fit", fit)
+		write(s.alg+"-over", over)
 	}
 	fmt.Println()
 }
@@ -350,13 +423,17 @@ func tlsSizes() {
 	fmt.Println()
 }
 
-var jwtDir = flag.String("jwt-dir", "", "also write each signed JWT to this directory as <alg>.jwt")
+var (
+	jwtDir      = flag.String("jwt-dir", "", "also write each signed JWT to this directory as <alg>.jwt")
+	boundaryDir = flag.String("boundary-dir", "", "also write the largest fitting and first oversized JWT per algorithm to this directory")
+)
 
 func main() {
 	flag.Parse()
 	ss := signers()
 	rawSizes(ss)
 	jwtSizes(ss)
+	boundaries(ss)
 	bench(ss)
 	tlsSizes()
 }
