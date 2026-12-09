@@ -8,5 +8,5 @@ for alg in ["ES256", "RS256", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"]:
     h, c, s = open(f"{d}/{alg}.jwt").read().split(".")
     fixed = len(h) + len(s) + 2
     used = len(c) * 3 // 4
-    room = lambda limit, over: max(0, (limit - over - fixed) // 4 * 3)
-    print(f"{alg:10} {fixed:>10} {used:>12} {room(4096, len('session=')):>12} {room(8192, len('Authorization: Bearer ')):>17}")
+    room = lambda limit, over: max(0, (limit - over - fixed) * 3 // 4)
+    print(f"{alg:10} {fixed:>10} {used:>12} {room(4096, len('session')):>12} {room(8192, len('Authorization: Bearer ')):>17}")
