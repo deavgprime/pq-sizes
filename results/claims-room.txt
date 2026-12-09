@@ -1,0 +1,7 @@
+Claims JSON bytes that fit before a limit is hit (cookie named 'session'; header 'Authorization: Bearer ')
+alg        header+sig  test claims  4096 cookie  8192 header line
+ES256             154          336         2949              6012
+RS256             410          336         2757              5820
+ML-DSA-44        3300          336          591              3651
+ML-DSA-65        4485          336            0              2763
+ML-DSA-87        6243          336            0              1443

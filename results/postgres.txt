@@ -1,0 +1,12 @@
+                                         version                                          
+------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+ERROR:  value too long for type character varying(512)
+ id | public_key_len | signature_len 
+----+----------------+---------------
+  1 |            344 |           344
+  3 |            512 |           512
+(2 rows)
+

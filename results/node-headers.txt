@@ -1,0 +1,6 @@
+node v22.23.3, default maxHeaderSize = 16384 bytes
+ES256      1 tok 626B -> 200 | 2 tok 1241B -> 200 | 3 tok 1848B -> 200 | 4 tok 2455B -> 200 | 5 tok 3062B -> 200
+RS256      1 tok 882B -> 200 | 2 tok 1753B -> 200 | 3 tok 2616B -> 200 | 4 tok 3479B -> 200 | 5 tok 4342B -> 200
+ML-DSA-44  1 tok 3772B -> 200 | 2 tok 7533B -> 200 | 3 tok 11286B -> 200 | 4 tok 15039B -> 200 | 5 tok 18792B -> 431
+ML-DSA-65  1 tok 4957B -> 200 | 2 tok 9903B -> 200 | 3 tok 14841B -> 200 | 4 tok 19779B -> 431 | 5 tok 24717B -> 431
+ML-DSA-87  1 tok 6715B -> 200 | 2 tok 13419B -> 200 | 3 tok 20115B -> 431 | 4 tok 26811B -> 431 | 5 tok 33507B -> 431

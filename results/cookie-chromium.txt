@@ -1,0 +1,15 @@
+Google Chrome for Testing 156.0.8078.4
+cookies the browser sent back on the next request (name: bytes of name=value):
+{"ES256":608,"EdDSA":608,"MLDSA44":3756,"RS256":864,"pad4094":4094,"pad4095":4095,"pad4096":4096,"pad4097":4097}
+cookies set by the server:
+  ES256: 608
+  EdDSA: 608
+  MLDSA44: 3756
+  MLDSA65: 4941
+  MLDSA87: 6699
+  RS256: 864
+  pad4094: 4094
+  pad4095: 4095
+  pad4096: 4096
+  pad4097: 4097
+  pad4098: 4098
