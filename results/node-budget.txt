@@ -19,6 +19,6 @@ ES256 + ML-DSA-65    ML-DSA-65 only 14841B -> 200 | both 16693B -> 431 | both wi
 RS256 + ML-DSA-65    ML-DSA-65 only 14841B -> 200 | both 17461B -> 431 | both with browser headers 18021B -> 431
 
 ## HTTP/2 (cleartext), default maxHeaderListSize = 65535 bytes
-ML-DSA-44  3 tok 11286B -> 200 | 4 tok 15039B -> 200 | 5 tok 18792B -> 200 | 8 tok 30051B -> 200 | 12 tok 45064B -> 200 | 16 tok 60080B -> 200
-ML-DSA-65  3 tok 14841B -> 200 | 4 tok 19779B -> 200 | 5 tok 24717B -> 200 | 8 tok 39531B -> 200 | 12 tok 59284B -> 200 | 16 tok 79040B -> ERR_HTTP2_STREAM_ERROR
-ML-DSA-87  3 tok 20115B -> 200 | 4 tok 26811B -> 200 | 5 tok 33507B -> 200 | 8 tok 53595B -> 200 | 12 tok 80380B -> ERR_HTTP2_STREAM_ERROR | 16 tok 107168B -> ERR_HTTP2_STREAM_ERROR
+ML-DSA-44  largest accepted: 17 tokens (63834B) | 18 tokens (67588B) -> ERR_HTTP2_STREAM_ERROR
+ML-DSA-65  largest accepted: 13 tokens (64223B) | 14 tokens (69162B) -> ERR_HTTP2_STREAM_ERROR
+ML-DSA-87  largest accepted: 9 tokens (60291B) | 10 tokens (66987B) -> ERR_HTTP2_STREAM_ERROR

@@ -190,7 +190,7 @@ func jwtSizes(ss []signer) {
 
 const cookieLimit = 4096 // bytes of name plus value that Chromium keeps
 
-// padded returns the test claims with a "groups" claim sized so the claims JSON is n bytes longer.
+// padded returns the test claims with a "groups" claim that makes the claims JSON n bytes longer (12 at least).
 func padded(n int) map[string]any {
 	c := map[string]any{}
 	for k, v := range claims {
@@ -214,10 +214,13 @@ func boundary(s signer) (fit, over string, fitClaims, overClaims int, ok bool) {
 		t := makeJWTWith(s, c)
 		return t, len(must(json.Marshal(c))), len("session") + len(t)
 	}
-	if _, _, cookie := size(0); cookie > cookieLimit {
+	if len("session")+len(makeJWTWith(s, map[string]any{})) > cookieLimit {
 		return "", "", 0, 0, false
 	}
-	lo, hi := 0, cookieLimit
+	if _, _, cookie := size(0); cookie > cookieLimit {
+		panic("the test claims alone exceed the cookie limit: " + s.alg)
+	}
+	lo, hi := 12, cookieLimit
 	for lo < hi {
 		mid := (lo + hi + 1) / 2
 		if _, _, cookie := size(mid); cookie <= cookieLimit {

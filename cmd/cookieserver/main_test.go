@@ -43,7 +43,8 @@ func TestSessionLoop(t *testing.T) {
 		t.Errorf("small token: %+v, want one login and signed in", *s.stats["small"])
 	}
 
-	if _, err := c.Get(srv.URL + "/login/large"); err == nil {
+	if res, err := c.Get(srv.URL + "/login/large"); err == nil {
+		res.Body.Close()
 		t.Error("large token: request finished, want a redirect loop")
 	}
 	if v := s.stats["large"]; v.SignedIn || v.Logins < 2 {

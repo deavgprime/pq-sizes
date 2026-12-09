@@ -1,5 +1,4 @@
-// Header budget on Node's default servers: a size-only control, tokens next to ordinary
-// browser headers, a classical-plus-post-quantum overlap, and HTTP/2.
+// Header budget on Node's default HTTP/1.1 and HTTP/2 servers.
 import http from 'node:http';
 import http2 from 'node:http2';
 import fs from 'node:fs';
@@ -39,7 +38,9 @@ for (const alg of ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87']) {
   const row = [];
   for (const n of [3, 4, 5]) {
     const a = three(...Array(n).fill(t)), b = three(...Array(n).fill(x));
-    row.push(`${n} x ${t.length}B: token ${await send1(a)}, filler ${await send1(b)}`);
+    const [sa, sb] = [await send1(a), await send1(b)];
+    if (sa !== sb) { console.error(`${alg}: token ${sa} but filler ${sb}`); process.exitCode = 1; }
+    row.push(`${n} x ${t.length}B: token ${sa}, filler ${sb}`);
   }
   console.log(alg.padEnd(10), row.join(' | '));
 }
@@ -68,15 +69,16 @@ const send2 = headers => new Promise(resolve => {
   const r = c.request({ ':path': '/', ...headers });
   r.on('response', h => { r.resume(); resolve(h[':status']); c.close(); });
   r.on('error', e => { resolve(e.code); c.destroy(); });
+  r.on('close', () => { resolve('closed'); c.destroy(); });
+  r.setTimeout(5000, () => { resolve('timeout'); c.destroy(); });
   r.end();
 });
 console.log(`\n## HTTP/2 (cleartext), default maxHeaderListSize = ${http2.getDefaultSettings().maxHeaderListSize} bytes`);
 for (const alg of ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87']) {
-  const t = tok(alg), row = [];
-  for (const n of [3, 4, 5, 8, 12, 16]) {
-    const h = three(...Array(n).fill(t));
-    row.push(`${n} tok ${bytes(h)}B -> ${await send2(h)}`);
-  }
-  console.log(alg.padEnd(10), row.join(' | '));
+  const t = tok(alg);
+  let n = 1;
+  while (n < 40 && await send2(three(...Array(n + 1).fill(t))) === 200) n++;
+  const over = three(...Array(n + 1).fill(t));
+  console.log(alg.padEnd(10), `largest accepted: ${n} tokens (${bytes(three(...Array(n).fill(t)))}B) | ${n + 1} tokens (${bytes(over)}B) -> ${await send2(over)}`);
 }
 h2.close();

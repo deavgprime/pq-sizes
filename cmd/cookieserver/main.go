@@ -14,9 +14,8 @@ import (
 	"sync"
 )
 
-// session models an application that keeps its token in a cookie named "session":
-// /login/<name> sets the cookie and redirects to /app/<name>, which redirects back
-// to the login when the cookie did not arrive.
+// session is an application that keeps its token in a cookie and sends the
+// browser back to the login when the cookie did not arrive.
 type session struct {
 	mu     sync.Mutex
 	tokens map[string]string
@@ -56,6 +55,10 @@ func (s *session) register(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("/app/{name}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
+		if _, known := s.tokens[name]; !known {
+			http.NotFound(w, r)
+			return
+		}
 		c, err := r.Cookie("session")
 		s.mu.Lock()
 		v := s.visit(name)

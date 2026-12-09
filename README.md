@@ -41,15 +41,15 @@ Node's default HTTP server accepts 16,384 bytes of headers. One token was sent a
 
 `cmd/measure` grows a `groups` claim until the token no longer fits a 4,096-byte cookie named `session`, then a real login is run in the browser with the largest token that fits and the next one up. See [`results/session-chromium.txt`](results/session-chromium.txt).
 
-| Algorithm | Largest claims JSON that fits | Login with that token | Login with one byte more |
+| Algorithm | Largest claims JSON that fits | Login with that token | Login with one more byte of claims |
 | --- | ---: | --- | --- |
 | ES256, EdDSA | 2,951 B | Signed in | Redirect loop |
 | RS256 | 2,759 B | Signed in | Redirect loop |
 | ML-DSA-44 | 591 B | Signed in | Redirect loop |
-| ML-DSA-65 | none (4,495 B cookie with empty claims) | Redirect loop | |
-| ML-DSA-87 | none (6,253 B cookie with empty claims) | Redirect loop | |
+| ML-DSA-65 | none (4,495 B cookie with empty claims) | Redirect loop with empty claims | |
+| ML-DSA-87 | none (6,253 B cookie with empty claims) | Redirect loop with empty claims | |
 
-The test application sets the token as its session cookie and redirects to a page that sends the browser back to the login when no cookie arrives. Chrome followed ten rounds and showed `ERR_TOO_MANY_REDIRECTS`. An ES256 token one byte over the limit fails the same way, so the cause is size and not the algorithm.
+The test application sets the token as its session cookie and redirects to a page that sends the browser back to the login when no cookie arrives. Chrome followed ten rounds and showed `ERR_TOO_MANY_REDIRECTS`. ES256, EdDSA and RS256 tokens padded to one byte over the limit fail the same way, so the cause is size and not the algorithm. One more byte of claims makes the ML-DSA-44 cookie two bytes longer (4,095 to 4,097) because of base64 steps.
 
 ### Header budget
 
@@ -63,7 +63,7 @@ Three tokens on one request (access token as `Authorization: Bearer`, ID and ref
 
 - A filler string of the same length as each token is accepted and rejected at exactly the same counts as the signed token.
 - The headers Chrome adds to a page load (560 B here) did not change any outcome above.
-- Node's HTTP/2 server, whose default header list limit is 65,535 bytes, accepted 16 ML-DSA-44 tokens, 12 ML-DSA-65 tokens and 8 ML-DSA-87 tokens on one request.
+- Node's HTTP/2 server, whose default header list limit is 65,535 bytes, accepted at most 17 ML-DSA-44 tokens, 13 ML-DSA-65 tokens or 9 ML-DSA-87 tokens on one request.
 
 ### Database columns
 

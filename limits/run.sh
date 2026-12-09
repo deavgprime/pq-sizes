@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=results
 mkdir -p $OUT/jwt $OUT/boundary
+rm -f $OUT/boundary/*.jwt
 : "${CHROME:?set CHROME to a chrome or chrome-headless-shell binary}"
 
 go run ./cmd/measure -jwt-dir $OUT/jwt -boundary-dir $OUT/boundary | tee $OUT/measure.txt
@@ -31,7 +32,7 @@ sleep 1
   "$CHROME" --version
   echo "an application that keeps its token in a cookie named session: /login sets it and redirects to /app,"
   echo "and /app redirects back to /login when the cookie did not arrive"
-  for n in ES256 RS256 ML-DSA-44 ML-DSA-65 ML-DSA-87 ES256-fit ES256-over ML-DSA-44-fit ML-DSA-44-over; do
+  for n in ES256 RS256 ML-DSA-44 ML-DSA-65 ML-DSA-87 ES256-fit ES256-over EdDSA-fit EdDSA-over RS256-fit RS256-over ML-DSA-44-fit ML-DSA-44-over ML-DSA-65-empty ML-DSA-87-empty; do
     page=$("$CHROME" --no-sandbox --virtual-time-budget=5000 --dump-dom "http://127.0.0.1:18471/login/$n" 2>&1 | grep -o 'signed in with [A-Za-z0-9-]*\|ERR_[A-Z_]*' | head -1 || true)
     echo "$n: page shows \"${page:-nothing}\""
   done

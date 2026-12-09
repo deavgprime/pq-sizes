@@ -8,15 +8,27 @@ ML-DSA-65: page shows "ERR_TOO_MANY_REDIRECTS"
 ML-DSA-87: page shows "ERR_TOO_MANY_REDIRECTS"
 ES256-fit: page shows "signed in with ES256-fit"
 ES256-over: page shows "ERR_TOO_MANY_REDIRECTS"
+EdDSA-fit: page shows "signed in with EdDSA-fit"
+EdDSA-over: page shows "ERR_TOO_MANY_REDIRECTS"
+RS256-fit: page shows "signed in with RS256-fit"
+RS256-over: page shows "ERR_TOO_MANY_REDIRECTS"
 ML-DSA-44-fit: page shows "signed in with ML-DSA-44-fit"
 ML-DSA-44-over: page shows "ERR_TOO_MANY_REDIRECTS"
+ML-DSA-65-empty: page shows "ERR_TOO_MANY_REDIRECTS"
+ML-DSA-87-empty: page shows "ERR_TOO_MANY_REDIRECTS"
 server counters:
   ES256: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 609, 'signed_in': True}
   ES256-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4096, 'signed_in': True}
   ES256-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
+  EdDSA-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4096, 'signed_in': True}
+  EdDSA-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
   ML-DSA-44: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 3755, 'signed_in': True}
   ML-DSA-44-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4095, 'signed_in': True}
   ML-DSA-44-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
   ML-DSA-65: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4940, 'signed_in': False}
+  ML-DSA-65-empty: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4495, 'signed_in': False}
   ML-DSA-87: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 6698, 'signed_in': False}
+  ML-DSA-87-empty: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 6253, 'signed_in': False}
   RS256: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 865, 'signed_in': True}
+  RS256-fit: {'logins': 1, 'app_requests_with_cookie': 1, 'app_requests_without_cookie': 0, 'cookie_bytes_set': 4096, 'signed_in': True}
+  RS256-over: {'logins': 10, 'app_requests_with_cookie': 0, 'app_requests_without_cookie': 10, 'cookie_bytes_set': 4097, 'signed_in': False}
